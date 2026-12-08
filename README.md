@@ -27,7 +27,7 @@ A real-time simulated NSE equities trading application built with Flutter, BLoC 
    - Executes orders atomically against `PortfolioPersistenceStore` using the live quote from `MarketRepository`, then navigates to `OrderConfirmationScreen` and records recent orders.
 
 4. **Holdings (`HoldingsScreen`)**
-   - Portfolio summary card (`Invested`, `Current Value`, `Total P&L` & `%`, `Day's P&L`) computed with exact integer-paise arithmetic.
+   - Portfolio summary card (`Invested`, `Current Value`, `Total P&L` & `%`) computed with exact integer-paise arithmetic.
    - Live per-holding rows sorted by `P&L`, `Symbol`, or `Value` (ascending/descending toggle).
    - Tapping any holding opens a pre-filled **Sell** order ticket.
 
@@ -173,6 +173,12 @@ test/
 ├── core/
 │   ├── decimal_math_test.dart
 │   └── portfolio_persistence_store_test.dart
+├── integration/
+│   └── app_end_to_end_test.dart
+├── regression/
+│   ├── concurrency_and_tick_race_test.dart
+│   ├── decimal_and_trade_edge_cases_test.dart
+│   └── ui_lifecycle_edge_cases_test.dart
 └── features/
     ├── holdings/
     │   ├── holdings_bloc_test.dart
