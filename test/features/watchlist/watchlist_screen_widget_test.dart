@@ -249,8 +249,10 @@ void main() {
         harness.marketBloc.add(const MarketStarted());
         harness.watchlistBloc.add(const WatchlistLoadRequested());
         await tester.pumpWidget(harness.buildApp());
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump();
         harness.feed.stop();
+        await tester.pumpAndSettle();
 
         final List<String> initialOrder =
             harness.watchlistBloc.state.activeWatchlist!.symbols;
@@ -276,6 +278,7 @@ void main() {
         final int updatedPrice =
             harness.feed.getQuote('RELIANCE')!.ltpPaise + 1250;
         harness.feed.emitTickForTest('RELIANCE', updatedPrice);
+        await tester.pump();
         await tester.pump();
 
         final Finder movedRow = find.byKey(
@@ -347,6 +350,7 @@ void main() {
 
         harness.marketBloc.add(const MarketStarted());
         await tester.pump();
+        await tester.pump();
         harness.feed.stop();
 
         expect(relianceDynamicBuilds, 1);
@@ -355,6 +359,7 @@ void main() {
         // Tick RELIANCE once while mounted -> dynamic cell builds again.
         final int relBase = harness.feed.getQuote('RELIANCE')!.ltpPaise;
         harness.feed.emitTickForTest('RELIANCE', relBase + 100);
+        await tester.pump();
         await tester.pump();
         expect(relianceDynamicBuilds, 2);
         expect(tcsDynamicBuilds, 1);
@@ -372,13 +377,16 @@ void main() {
         // Subsequent RELIANCE ticks do NOT trigger any rebuilds on unmounted cell.
         harness.feed.emitTickForTest('RELIANCE', relBase + 300);
         await tester.pump();
+        await tester.pump();
         harness.feed.emitTickForTest('RELIANCE', relBase + 500);
+        await tester.pump();
         await tester.pump();
         expect(relianceDynamicBuilds, 2);
 
         // TCS still updates live.
         final int tcsBase = harness.feed.getQuote('TCS')!.ltpPaise;
         harness.feed.emitTickForTest('TCS', tcsBase + 200);
+        await tester.pump();
         await tester.pump();
         expect(tcsDynamicBuilds, 2);
 
@@ -396,8 +404,10 @@ void main() {
         harness.marketBloc.add(const MarketStarted());
         harness.watchlistBloc.add(const WatchlistLoadRequested());
         await tester.pumpWidget(harness.buildApp());
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump();
         harness.feed.stop();
+        await tester.pumpAndSettle();
 
         await tester.tap(
           find.byKey(
@@ -463,11 +473,14 @@ void main() {
         harness.marketBloc.add(const MarketStarted());
         harness.watchlistBloc.add(const WatchlistLoadRequested());
         await tester.pumpWidget(harness.buildApp());
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump();
         harness.feed.stop();
+        await tester.pumpAndSettle();
 
         final int price1 = harness.feed.getQuote('INFY')!.ltpPaise + 450;
         harness.feed.emitTickForTest('INFY', price1);
+        await tester.pump();
         await tester.pump();
         expect(find.text(DecimalMath.formatRupees(price1)), findsOneWidget);
 
@@ -479,6 +492,7 @@ void main() {
         // Tick again while viewing Beta, then switch back to Alpha and confirm identical price.
         final int price2 = price1 + 325;
         harness.feed.emitTickForTest('INFY', price2);
+        await tester.pump();
         await tester.pump();
         expect(find.text(DecimalMath.formatRupees(price2)), findsOneWidget);
 

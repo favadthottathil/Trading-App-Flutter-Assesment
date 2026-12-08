@@ -21,23 +21,39 @@ class MarketBloc extends Bloc<MarketEvent, MarketState> {
             isStreaming: false,
           ),
         ) {
-    on<MarketStarted>(_onStarted);
-    on<MarketStopped>(_onStopped);
-    on<MarketTickRateChanged>(_onTickRateChanged);
-    on<MarketTickReceived>(
-      _onTickReceived,
-      transformer: sequential<MarketTickReceived>(),
+    on<MarketEvent>(
+      _onEvent,
+      transformer: sequential<MarketEvent>(),
     );
   }
 
   final MarketRepository _repository;
   StreamSubscription<MarketTick>? _tickSubscription;
 
+  Future<void> _onEvent(
+    MarketEvent event,
+    Emitter<MarketState> emit,
+  ) async {
+    switch (event) {
+      case MarketStarted():
+        await _onStarted(event, emit);
+      case MarketStopped():
+        await _onStopped(event, emit);
+      case MarketTickRateChanged():
+        _onTickRateChanged(event, emit);
+      case MarketTickReceived():
+        _onTickReceived(event, emit);
+    }
+  }
+
   Future<void> _onStarted(
     MarketStarted event,
     Emitter<MarketState> emit,
   ) async {
-    await _tickSubscription?.cancel();
+    if (_tickSubscription != null) {
+      await _tickSubscription!.cancel();
+      _tickSubscription = null;
+    }
     _tickSubscription = _repository.tickStream.listen((MarketTick tick) {
       if (!isClosed) {
         add(MarketTickReceived(tick));
@@ -57,9 +73,11 @@ class MarketBloc extends Bloc<MarketEvent, MarketState> {
     MarketStopped event,
     Emitter<MarketState> emit,
   ) async {
-    await _tickSubscription?.cancel();
-    _tickSubscription = null;
     _repository.stop();
+    if (_tickSubscription != null) {
+      await _tickSubscription!.cancel();
+      _tickSubscription = null;
+    }
     emit(state.copyWith(isStreaming: false));
   }
 
