@@ -227,6 +227,7 @@ void main() {
         );
         expect(axisFinder, findsOneWidget);
 
+        await tester.ensureVisible(axisFinder);
         await tester.tap(axisFinder);
         await tester.pumpAndSettle();
 

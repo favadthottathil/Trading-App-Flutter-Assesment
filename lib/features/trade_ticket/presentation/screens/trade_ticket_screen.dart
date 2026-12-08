@@ -333,35 +333,49 @@ class _StockSelectorField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final TradingColors colors = AppTheme.colorsOf(context);
 
-    return InputDecorator(
-      decoration: const InputDecoration(
-        labelText: 'Select Stock',
-        contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          key: const ValueKey<String>('trade_symbol_selector'),
-          value: selectedSymbol,
-          isExpanded: true,
-          items: kMarketStocks.map((StockMetadata stock) {
-            return DropdownMenuItem<String>(
-              value: stock.symbol,
-              child: Text(
-                '${stock.symbol} · ${stock.companyName}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodyMedium,
-              ),
-            );
-          }).toList(growable: false),
-          onChanged: (String? nextSymbol) {
-            if (nextSymbol != null && nextSymbol != selectedSymbol) {
-              onChanged(nextSymbol);
-            }
-          },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          'Select Stock',
+          style: theme.textTheme.labelMedium,
         ),
-      ),
+        const SizedBox(height: 6),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+          decoration: BoxDecoration(
+            color: colors.surfaceElevated,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: colors.border),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              key: const ValueKey<String>('trade_symbol_selector'),
+              value: selectedSymbol,
+              isExpanded: true,
+              items: kMarketStocks.map((StockMetadata stock) {
+                return DropdownMenuItem<String>(
+                  key: ValueKey<String>('trade_symbol_item_${stock.symbol}'),
+                  value: stock.symbol,
+                  child: Text(
+                    '${stock.symbol} · ${stock.companyName}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                );
+              }).toList(growable: false),
+              onChanged: (String? nextSymbol) {
+                if (nextSymbol != null && nextSymbol != selectedSymbol) {
+                  onChanged(nextSymbol);
+                }
+              },
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

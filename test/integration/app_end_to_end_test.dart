@@ -118,6 +118,7 @@ void main() {
           -200,
           scrollable: marketScrollable,
         );
+        await tester.ensureVisible(relianceMarketRow);
         await tester.tap(relianceMarketRow);
         await tester.pumpAndSettle();
 
@@ -443,6 +444,7 @@ void main() {
             kMarketStockBySymbol['TCS']!.initialPricePaise - 3000;
         feed.emitTickForTest('RELIANCE', relianceTick2);
         feed.emitTickForTest('TCS', tcsTick);
+        await tester.pump();
         await tester.pump();
 
         await _switchTab(tester, 'Market');
