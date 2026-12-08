@@ -101,8 +101,9 @@ void main() {
       }
 
       // Select INFY.
-      await tester
-          .tap(find.text('INFY · Infosys Ltd.').last);
+      final Finder infyMenuItem = find.text('INFY · Infosys Ltd.').last;
+      await tester.ensureVisible(infyMenuItem);
+      await tester.tap(infyMenuItem);
       await tester.pumpAndSettle();
 
       expect(bloc.state.selectedSymbol, 'INFY');
