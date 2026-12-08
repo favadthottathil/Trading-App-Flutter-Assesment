@@ -1,30 +1,111 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
-import 'package:trading_app/main.dart';
+import 'package:get_it/get_it.dart';
+import 'package:trading_app/app.dart';
+import 'package:trading_app/core/di/service_locator.dart';
+import 'package:trading_app/core/storage/key_value_store.dart';
+import 'package:trading_app/features/holdings/presentation/screens/holdings_screen.dart';
+import 'package:trading_app/features/market/presentation/screens/market_screen.dart';
+import 'package:trading_app/features/trade_ticket/presentation/screens/trade_ticket_screen.dart';
+import 'package:trading_app/features/watchlist/presentation/screens/watchlist_screen.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets(
+    'TradingApp boots over InMemoryKeyValueStore and switches all 4 tabs cleanly',
+    (WidgetTester tester) async {
+      final GetIt locator = GetIt.asNewInstance();
+      addTearDown(() async {
+        await locator.reset();
+      });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      await configureDependencies(
+        keyValueStore: InMemoryKeyValueStore(),
+        getIt: locator,
+      );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+      await tester.pumpWidget(
+        TradingApp(
+          getIt: locator,
+          autoStartMarketFeed: false,
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
-  });
+      // Verify all 4 NavigationBar destinations render.
+      expect(
+        find.byKey(const ValueKey<String>('nav_tab_market')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('nav_tab_watchlist')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('nav_tab_trade')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('nav_tab_holdings')),
+        findsOneWidget,
+      );
+
+      // Initial tab: Market.
+      expect(find.byType(MarketScreen), findsOneWidget);
+      expect(find.text('Markets'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('market_row_RELIANCE')),
+        findsOneWidget,
+      );
+
+      // Switch to Watchlist tab.
+      await tester.tap(find.byKey(const ValueKey<String>('nav_tab_watchlist')));
+      await tester.pumpAndSettle();
+      expect(find.byType(WatchlistScreen), findsOneWidget);
+      expect(find.byType(MarketScreen), findsNothing);
+      expect(find.text('Watchlists'), findsOneWidget);
+
+      // Switch to Trade tab.
+      await tester.tap(find.byKey(const ValueKey<String>('nav_tab_trade')));
+      await tester.pumpAndSettle();
+      expect(find.byType(TradeTicketScreen), findsOneWidget);
+      expect(find.byType(WatchlistScreen), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('trade_submit_button')),
+        findsOneWidget,
+      );
+
+      // Switch to Holdings tab.
+      await tester.tap(find.byKey(const ValueKey<String>('nav_tab_holdings')));
+      await tester.pumpAndSettle();
+      expect(find.byType(HoldingsScreen), findsOneWidget);
+      expect(find.byType(TradeTicketScreen), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('holdings_empty_state')),
+        findsOneWidget,
+      );
+
+      // Switch back to Market tab and tap INFY to push pre-filled TradeTicketScreen.
+      await tester.tap(find.byKey(const ValueKey<String>('nav_tab_market')));
+      await tester.pumpAndSettle();
+      expect(find.byType(MarketScreen), findsOneWidget);
+      expect(find.byType(HoldingsScreen), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey<String>('market_row_INFY')));
+      await tester.pumpAndSettle();
+      expect(find.byType(TradeTicketScreen), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('trade_back_button')),
+        findsOneWidget,
+      );
+      expect(find.text('Held (INFY)'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey<String>('trade_back_button')));
+      await tester.pumpAndSettle();
+      expect(find.byType(MarketScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    },
+  );
 }
