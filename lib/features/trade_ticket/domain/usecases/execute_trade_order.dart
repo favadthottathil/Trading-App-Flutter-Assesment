@@ -65,14 +65,11 @@ class _TradeValidationException implements Exception {
 
 class ExecuteTradeOrderUseCase {
   ExecuteTradeOrderUseCase({
-    required PortfolioPersistenceStore portfolioStore,
-    required MarketRepository marketRepository,
+    required this._portfolioStore,
+    required this._marketRepository,
     DateTime Function()? now,
-    String Function()? idGenerator,
-  })  : _portfolioStore = portfolioStore,
-        _marketRepository = marketRepository,
-        _now = now ?? DateTime.now,
-        _idGenerator = idGenerator;
+    this._idGenerator,
+  }) : _now = now ?? DateTime.now;
 
   static final BigInt _maxSignedInt64 = BigInt.parse('9223372036854775807');
 

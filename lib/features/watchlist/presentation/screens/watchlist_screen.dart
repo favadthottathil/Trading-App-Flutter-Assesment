@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:trading_app/core/theme/app_theme.dart';
 import 'package:trading_app/features/watchlist/domain/entities/watchlist.dart';
@@ -179,12 +179,14 @@ class WatchlistScreen extends StatelessWidget {
                   ),
                   buildDefaultDragHandles: false,
                   itemCount: activeWatchlist.symbols.length,
-                  onReorder: (int oldIndex, int newIndex) {
+                  onReorderItem: (int oldIndex, int newIndex) {
+                    final int blocNewIndex =
+                        newIndex > oldIndex ? newIndex + 1 : newIndex;
                     context.read<WatchlistBloc>().add(
                           WatchlistStocksReordered(
                             watchlistId: activeWatchlist.id,
                             oldIndex: oldIndex,
-                            newIndex: newIndex,
+                            newIndex: blocNewIndex,
                           ),
                         );
                   },

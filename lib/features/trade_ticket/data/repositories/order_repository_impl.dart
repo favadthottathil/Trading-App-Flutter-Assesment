@@ -5,8 +5,8 @@ import 'package:trading_app/features/trade_ticket/domain/repositories/order_repo
 
 class OrderRepositoryImpl implements OrderRepository {
   OrderRepositoryImpl({
-    required OrderLocalDataSource localDataSource,
-  }) : _localDataSource = localDataSource;
+    required this._localDataSource,
+  });
 
   final OrderLocalDataSource _localDataSource;
 

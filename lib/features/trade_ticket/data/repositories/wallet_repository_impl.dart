@@ -4,8 +4,8 @@ import 'package:trading_app/features/trade_ticket/domain/repositories/wallet_rep
 
 class WalletRepositoryImpl implements WalletRepository {
   WalletRepositoryImpl({
-    required WalletLocalDataSource localDataSource,
-  }) : _localDataSource = localDataSource;
+    required this._localDataSource,
+  });
 
   final WalletLocalDataSource _localDataSource;
 

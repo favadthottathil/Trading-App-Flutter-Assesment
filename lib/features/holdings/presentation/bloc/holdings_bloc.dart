@@ -14,11 +14,9 @@ import 'package:trading_app/features/market/domain/repositories/market_repositor
 
 class HoldingsBloc extends Bloc<HoldingsEvent, HoldingsState> {
   HoldingsBloc({
-    required HoldingsRepository holdingsRepository,
-    required MarketRepository marketRepository,
-  })  : _holdingsRepository = holdingsRepository,
-        _marketRepository = marketRepository,
-        super(const HoldingsState()) {
+    required this._holdingsRepository,
+    required this._marketRepository,
+  }) : super(const HoldingsState()) {
     on<HoldingsEvent>(
       _onEvent,
       transformer: sequential<HoldingsEvent>(),

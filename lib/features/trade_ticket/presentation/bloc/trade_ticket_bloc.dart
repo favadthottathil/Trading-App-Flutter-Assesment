@@ -18,16 +18,12 @@ import 'package:trading_app/features/trade_ticket/presentation/bloc/trade_ticket
 
 class TradeTicketBloc extends Bloc<TradeTicketEvent, TradeTicketState> {
   TradeTicketBloc({
-    required ExecuteTradeOrderUseCase executeTradeOrder,
-    required WalletRepository walletRepository,
-    required HoldingsRepository holdingsRepository,
-    required OrderRepository orderRepository,
+    required this._executeTradeOrder,
+    required this._walletRepository,
+    required this._holdingsRepository,
+    required this._orderRepository,
     required MarketRepository marketRepository,
-  })  : _executeTradeOrder = executeTradeOrder,
-        _walletRepository = walletRepository,
-        _holdingsRepository = holdingsRepository,
-        _orderRepository = orderRepository,
-        _marketRepository = marketRepository,
+  })  : _marketRepository = marketRepository,
         super(
           TradeTicketState(
             selectedSymbol: kMarketStocks.first.symbol,

@@ -8,12 +8,10 @@ import 'package:trading_app/features/watchlist/presentation/bloc/watchlist_state
 
 class WatchlistBloc extends Bloc<WatchlistEvent, WatchlistState> {
   WatchlistBloc({
-    required WatchlistRepository repository,
+    required this._repository,
     DateTime Function()? now,
-    String Function()? idGenerator,
-  })  : _repository = repository,
-        _now = now ?? DateTime.now,
-        _idGenerator = idGenerator,
+    this._idGenerator,
+  })  : _now = now ?? DateTime.now,
         super(const WatchlistState()) {
     on<WatchlistEvent>(
       _onEvent,

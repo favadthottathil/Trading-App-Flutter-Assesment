@@ -4,7 +4,7 @@ import 'package:trading_app/features/market/domain/entities/stock_quote.dart';
 import 'package:trading_app/features/market/domain/repositories/market_repository.dart';
 
 class MarketRepositoryImpl implements MarketRepository {
-  MarketRepositoryImpl({required MockMarketDataFeed feed}) : _feed = feed;
+  MarketRepositoryImpl({required this._feed});
 
   final MockMarketDataFeed _feed;
 

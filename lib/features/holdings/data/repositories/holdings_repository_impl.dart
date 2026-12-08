@@ -5,8 +5,8 @@ import 'package:trading_app/features/holdings/domain/repositories/holdings_repos
 
 class HoldingsRepositoryImpl implements HoldingsRepository {
   HoldingsRepositoryImpl({
-    required HoldingsLocalDataSource localDataSource,
-  }) : _localDataSource = localDataSource;
+    required this._localDataSource,
+  });
 
   final HoldingsLocalDataSource _localDataSource;
 
