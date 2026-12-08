@@ -356,8 +356,8 @@ void main() {
 
       const int count = 10;
       const int deduction = 100000;
-      final List<int> results = await Future.wait(
-        List<int>.generate(
+      final List<int> results = await Future.wait<int>(
+        List<Future<int>>.generate(
           count,
           (int idx) => store.runTransaction((PortfolioSnapshot cur) {
             final int nextWallet = cur.walletBalancePaise - deduction;
