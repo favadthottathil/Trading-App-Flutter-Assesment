@@ -78,7 +78,8 @@ void main() {
       );
 
       bloc.add(const HoldingsStarted());
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump();
 
       expect(
         find.byKey(const ValueKey<String>('holdings_empty_state')),
